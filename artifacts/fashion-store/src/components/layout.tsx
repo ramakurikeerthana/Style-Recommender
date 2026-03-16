@@ -53,7 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
             {/* Logo */}
             <Link href="/" className="font-serif text-2xl tracking-tighter font-bold z-10 relative text-foreground">
-              AURA<span className="text-secondary italic">.</span>
+              SIMBA<span className="text-secondary italic">.</span>
             </Link>
 
             {/* Desktop Nav */}
@@ -112,7 +112,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className="fixed top-0 left-0 bottom-0 w-4/5 max-w-sm bg-background z-[70] p-6 shadow-2xl flex flex-col md:hidden border-r border-border"
             >
               <div className="flex justify-between items-center mb-12">
-                <span className="font-serif text-2xl font-bold tracking-tighter">AURA.</span>
+                <span className="font-serif text-2xl font-bold tracking-tighter">SIMBA.</span>
                 <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 -mr-2 text-muted-foreground hover:text-foreground">
                   <X className="w-6 h-6" strokeWidth={1.5} />
                 </button>
@@ -144,7 +144,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
             <div className="col-span-1 md:col-span-2">
-              <span className="font-serif text-3xl font-bold tracking-tighter mb-6 block">AURA.</span>
+              <span className="font-serif text-3xl font-bold tracking-tighter mb-6 block">SIMBA.</span>
               <p className="text-muted text-sm leading-relaxed max-w-sm">
                 Elevating personal style through artificial intelligence. Curated collections, personalized recommendations, and uncompromising quality.
               </p>
