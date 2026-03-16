@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For elegant page transitions and smooth UI animations"
+  "lucide-react": "For crisp, modern icons"
+  "uuid": "To generate unique session IDs for cart and profile management"
+  "@types/uuid": "Types for uuid"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "Zod integration for forms"
+  "zod": "For schema validation"
+
+images:
+  - path: "artifacts/fashion-store/public/images/ai-texture.png"
+    description: "Subtle, dark, elegant abstract fluid gradient texture in deep charcoal and muted bronze, luxury fashion editorial aesthetic"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using localStorage with UUID for sessionId to track users without auth
+  - Importing generated React Query hooks from @workspace/api-client-react
+  - Applying a luxury fashion editorial design style with Playfair Display and Inter fonts
