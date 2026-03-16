@@ -4,7 +4,40 @@ import { Layout } from "@/components/layout";
 import { useCart, useCheckout } from "@/hooks/use-shop";
 import { useToast } from "@/hooks/use-toast";
 import { getSessionId } from "@/lib/session";
-import { ShieldCheck, Lock } from "lucide-react";
+import { ShieldCheck, CreditCard, Banknote, Wallet, Smartphone, CheckCircle2 } from "lucide-react";
+
+const PAYMENT_METHODS = [
+  {
+    id: "card",
+    label: "Credit / Debit Card",
+    icon: CreditCard,
+    logos: ["VISA", "MC", "AMEX"],
+  },
+  {
+    id: "gpay",
+    label: "Google Pay",
+    icon: Smartphone,
+    tag: "GPay",
+  },
+  {
+    id: "paytm",
+    label: "Paytm",
+    icon: Wallet,
+    tag: "Paytm",
+  },
+  {
+    id: "vivacash",
+    label: "Viva Cash",
+    icon: Banknote,
+    tag: "Viva Cash",
+  },
+  {
+    id: "cod",
+    label: "Cash on Delivery",
+    icon: Banknote,
+    tag: "COD",
+  },
+];
 
 export default function Checkout() {
   const [, setLocation] = useLocation();
@@ -20,6 +53,9 @@ export default function Checkout() {
     country: "",
     zipCode: ""
   });
+
+  const [selectedPayment, setSelectedPayment] = useState("card");
+  const [cardData, setCardData] = useState({ number: "", expiry: "", cvv: "" });
 
   const subtotal = cartItems?.reduce((sum, item) => sum + (item.product.price * item.quantity), 0) || 0;
   const shipping = subtotal > 200 ? 0 : 25;
@@ -109,14 +145,102 @@ export default function Checkout() {
               </div>
 
               <div className="mb-8">
-                 <h2 className="font-serif text-2xl mb-6 flex items-center">
+                <h2 className="font-serif text-2xl mb-6 flex items-center">
                   <span className="w-8 h-8 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-sm mr-3 font-sans">3</span>
-                  Payment
+                  Payment Method
                 </h2>
-                <div className="p-6 border border-border/50 bg-muted/10 text-center text-muted-foreground flex flex-col items-center justify-center h-32">
-                  <Lock className="w-5 h-5 mb-2 opacity-50" />
-                  <p className="text-sm">Payment processing is simulated for this demo.</p>
+
+                {/* Payment Method Selector */}
+                <div className="space-y-3 mb-6">
+                  {PAYMENT_METHODS.map((method) => {
+                    const Icon = method.icon;
+                    const selected = selectedPayment === method.id;
+                    return (
+                      <button
+                        key={method.id}
+                        type="button"
+                        onClick={() => setSelectedPayment(method.id)}
+                        className={`w-full flex items-center gap-4 px-5 py-4 border transition-all text-left ${
+                          selected
+                            ? "border-foreground bg-foreground/5"
+                            : "border-border/50 hover:border-foreground/40"
+                        }`}
+                      >
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${selected ? "border-foreground" : "border-border"}`}>
+                          {selected && <div className="w-2.5 h-2.5 rounded-full bg-foreground" />}
+                        </div>
+                        <Icon className="w-5 h-5 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                        <span className="text-sm font-medium flex-1">{method.label}</span>
+                        {method.logos && (
+                          <div className="flex gap-1.5">
+                            {method.logos.map(l => (
+                              <span key={l} className="text-[10px] font-bold border border-border/60 px-1.5 py-0.5 rounded text-muted-foreground">{l}</span>
+                            ))}
+                          </div>
+                        )}
+                        {method.tag && !method.logos && (
+                          <span className="text-xs font-semibold bg-secondary/10 text-secondary px-2 py-0.5 rounded-full">{method.tag}</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
+
+                {/* Card Details — only show when card is selected */}
+                {selectedPayment === "card" && (
+                  <div className="border border-border/50 bg-muted/5 p-5 space-y-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-widest mb-2 text-muted-foreground">Card Number</label>
+                      <input
+                        type="text"
+                        placeholder="1234 5678 9012 3456"
+                        maxLength={19}
+                        value={cardData.number}
+                        onChange={e => setCardData(p => ({ ...p, number: e.target.value.replace(/\D/g, "").replace(/(.{4})/g, "$1 ").trim() }))}
+                        className="w-full border-b border-border/60 bg-transparent px-0 py-2 focus:outline-none focus:border-foreground transition-colors text-sm"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-xs uppercase tracking-widest mb-2 text-muted-foreground">Expiry (MM/YY)</label>
+                        <input
+                          type="text"
+                          placeholder="MM/YY"
+                          maxLength={5}
+                          value={cardData.expiry}
+                          onChange={e => setCardData(p => ({ ...p, expiry: e.target.value }))}
+                          className="w-full border-b border-border/60 bg-transparent px-0 py-2 focus:outline-none focus:border-foreground transition-colors text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs uppercase tracking-widest mb-2 text-muted-foreground">CVV</label>
+                        <input
+                          type="password"
+                          placeholder="•••"
+                          maxLength={4}
+                          value={cardData.cvv}
+                          onChange={e => setCardData(p => ({ ...p, cvv: e.target.value }))}
+                          className="w-full border-b border-border/60 bg-transparent px-0 py-2 focus:outline-none focus:border-foreground transition-colors text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* UPI / Wallet info message */}
+                {["gpay", "paytm", "vivacash"].includes(selectedPayment) && (
+                  <div className="border border-border/50 bg-muted/5 p-5 flex items-center gap-3 text-sm text-muted-foreground">
+                    <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
+                    <span>You'll be redirected to complete payment via <strong className="text-foreground">{PAYMENT_METHODS.find(m => m.id === selectedPayment)?.label}</strong> after placing your order.</span>
+                  </div>
+                )}
+
+                {selectedPayment === "cod" && (
+                  <div className="border border-border/50 bg-muted/5 p-5 flex items-center gap-3 text-sm text-muted-foreground">
+                    <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
+                    <span>Pay in cash when your order is delivered. No prepayment required.</span>
+                  </div>
+                )}
               </div>
             </form>
           </div>
